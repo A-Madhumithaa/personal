@@ -1,28 +1,44 @@
+
 <?php
-// Demo registration handler. It validates the form but does not save details to a database.
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: register.php");
-    exit;
-}
-$name = htmlspecialchars(trim($_POST["name"] ?? ""));
-$email = htmlspecialchars(trim($_POST["email"] ?? ""));
-$phone = htmlspecialchars(trim($_POST["phone"] ?? ""));
-if ($name === "" || $email === "" || $phone === "" || empty($_POST["password"])) {
-    die("Please fill in all the fields. <a href='register.php'>Go back</a>");
+include "connect.php";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    // Get customer details
+    $name = trim($_POST['name']);
+    $email = trim($_POST['email']);
+    $phone = trim($_POST['phone']);
+    $password = $_POST['password'];
+
+    // Securely hash the password
+    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+
+    // Insert customer details into database
+    $sql = "INSERT INTO restaurant_db 
+            (`Name`, `email`, `phone number`, `password`)
+            VALUES (?, ?, ?, ?)";
+
+    $stmt = $conn->prepare($sql);
+
+    if (!$stmt) {
+        die("Query error: " . $conn->error);
+    }
+
+    $stmt->bind_param("ssss", $name, $email, $phone, $hashed_password);
+
+    if ($stmt->execute()) {
+        echo "<h2>Registration Successful!</h2>";
+        echo "<p>Thank you, " . htmlspecialchars($name) . ".</p>";
+        echo "<p>Your details have been saved successfully.</p>";
+        echo '<a href="home.php">Back to Home</a>';
+    } else {
+        echo "Registration failed: " . htmlspecialchars($stmt->error);
+    }
+
+    $stmt->close();
+    $conn->close();
+
+} else {
+    echo "Invalid request.";
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Registration Successful</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<?php include "header.html"; ?>
-<main class="section page">
-    <h2>Thank You, <?php echo $name; ?>!</h2>
-    <p>Your sample registration form was submitted successfully.</p>
-    <p>Email: <?php echo $email; ?></p>
-    <p>Phone: <?php echo $phone; ?></p>
-    <p class="note">This demo does not store passwords or save registrations in a database.</p>
-    <a class="button" href="home.php">Back to Home</a>
-</main>
-<?php include "footer.html"; ?>
-</body></html>
