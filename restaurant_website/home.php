@@ -11,7 +11,7 @@
     <main>
         <section class="hero">
             <div class="hero-content">
-                <p class="tagline">WELCOME TO SPICE GARDEN</p>
+                <p class="tagline">WELCOME TO FOODIE'S RESTAURANT</p>
                 <h2>Delicious Food, Made with Love</h2>
                 <p>Enjoy freshly prepared meals and unforgettable flavours.</p>
                 <a class="button" href="service.php">Explore Our Menu</a>
